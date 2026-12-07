@@ -9,7 +9,7 @@ Paste-ready text for the Devpost form, links to fill in, and a video script.
 | App listing | https://developers.reddit.com/apps/hivemind-buzz |
 | Test subreddit | https://www.reddit.com/r/hivemind_buzz_dev |
 | Demo post | _today's Hivemind post URL (pin it)_ |
-| Repository | _public GitHub URL_ |
+| Repository | https://github.com/anjaneykumar7/hivemind-buzz |
 | Video | _YouTube or Vimeo URL, under 1 minute_ |
 
 ## Tagline
