@@ -11,6 +11,7 @@ Paste-ready text for the Devpost form, links to fill in, and a video script.
 | Demo post | _today's Hivemind post URL (pin it)_ |
 | Repository | https://github.com/anjaneykumar7/hivemind-buzz |
 | Video | _YouTube or Vimeo URL, under 1 minute_ |
+| Devpost draft | https://devpost.com/submit-to/31644-reddit-s-game-of-the-day-hackathon/manage/submissions/1340028-hivemind/finalization (registered as Feisty-Somewhere-588; draft saved, not submitted) |
 
 ## Tagline
 
