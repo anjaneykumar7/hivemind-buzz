@@ -7,11 +7,11 @@ Built on Reddit's Developer Platform with Devvit Web (React client, Hono server,
 ## How to play
 
 1. Open today's Hivemind post and tap **Play**.
-2. Type 3 answers to the prompt (for example, *Name something people lose all the time*). One or two words work best. Close variants like "Car keys" and "keys" count as the same answer.
-3. Lock in. You get one play per day. Share your answers to the comments if you want to argue about them.
+2. Type 3 answers to the prompt (for example, *Name something people lose all the time*). One or two words work best. Close variants count as the same answer: "Car keys" and "keys", "cookie" and "Cookies", "TV remote" and "remote".
+3. Lock in. You get one play per day. Tap **Share my answers in the comments** if you want to argue about them (it's always optional, and the comment names you: "u/you's Hivemind #12: …").
 4. At 00:00 UTC the day closes. Open the post again to see the top 8 answers, your points, and where you rank.
 
-**Scoring:** each answer earns the percentage of players who gave the same answer (an answer 40% of players gave = 40 points). Matching the #1 answer earns a +10 bonus. Answers given by fewer than 2 players don't score or appear on the board.
+**Scoring:** each answer earns the percentage of players who gave the same answer (an answer 40% of players gave = 40 points). Matching the #1 answer earns a +10 bonus (if answers tie for #1, they all get it). Answers given by fewer than 2 players don't score or appear on the board. "Top X%" ranks you against everyone who played that day; tied scores share a rank.
 
 **Streaks and flair:** play on consecutive days to build a streak. Your user flair in the subreddit shows your rank: Larva, Drone (3 days), Worker (7), Forager (14), Queen (30).
 
@@ -24,7 +24,7 @@ Installing the app creates the first day's post. Subreddit menu items (mods only
 | Menu item | What it does |
 | --- | --- |
 | Hivemind: start or open today | Creates today's post if there isn't one, then opens it |
-| Hivemind: close today and open the next day | Runs the midnight rollover now (testing and demos) |
+| Hivemind: close today and open the next day | Runs the midnight rollover now (testing and demos). A day opened in the last hour before 00:00 UTC runs until the following midnight, so the scheduler never closes it minutes after it opens. |
 | Hivemind: review suggested prompts | Approve, edit or reject the oldest suggestion |
 | Hivemind: queue a prompt | Add your own prompt to the queue |
 
@@ -39,8 +39,17 @@ npm install
 npm run login     # devvit login
 npm run dev       # devvit playtest in your test subreddit
 npm run test:unit # answer normalization tests
+npm run test:sim  # three-day end-to-end simulation of the server
+npm run preview   # the real UI and API on http://localhost:5199, no Reddit needed
 npm run deploy    # type-check, lint, upload
 ```
+
+### Testing without Reddit
+
+`tools/sim/` holds an in-memory stand-in for `@devvit/web/server` (Redis, Reddit API and request context, with Redis ordering rules).
+
+- `npm run test:sim` drives the real Hono routes (API, mod menu, forms, scheduler, install trigger) through three days with several players and checks every score and "Top X%" against hand-computed values, plus streaks, flair, sharing, prompt suggestions, rollover locking and the midnight-cron guard.
+- `npm run preview` serves the real client and API locally with bot players and buttons to switch user and roll the day over, for checking every screen at phone size in light and dark mode.
 
 ### Layout
 
@@ -56,6 +65,7 @@ src/server/routes/forms.ts     Prompt review / queue forms
 src/server/routes/scheduler.ts Daily 00:00 UTC rollover task
 src/client/splash.tsx          In-feed view: prompt, live player count, Play button
 src/client/game.tsx            Expanded view: answer, locked-in and reveal screens
+tools/sim/                     In-memory Devvit fake, end-to-end scenario, local preview
 ```
 
 ### Redis keys
@@ -68,6 +78,7 @@ src/client/game.tsx            Expanded view: answer, locked-in and reveal scree
 | `day:{n}:display` | hash | normalized answer → display spelling |
 | `day:{n}:players` | hash | userId → that player's answers (JSON) |
 | `day:{n}:scores` | sorted set | userId → day score, written at rollover |
+| `day:{n}:toppct` | hash | userId → "Top X%" for that day, written at rollover |
 | `user:{id}` | hash | username, streak, best, lastDay, total |
 | `post:{postId}` | string | day number the post shows |
 | `prompts:queue` / `prompts:pending` | sorted sets | approved / suggested prompts |

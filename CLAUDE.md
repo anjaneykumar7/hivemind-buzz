@@ -39,21 +39,18 @@ See `README.md` for file layout and the Redis key table. `AGENTS.md` is the temp
 - Starter prompts carry 8 sample answers (counted as 12 sample players) so a fresh subreddit's first reveal isn't empty. The reveal labels boards that include samples. Queued/mod prompts have no samples.
 - Which day a post shows: `context.postData.day`, falling back to `post:{postId}` in Redis.
 
-## Status (as of Dec 7)
+## Status (as of Dec 8, early IST)
 
-Done and verified in the cloud sandbox:
-- tsc, eslint, unit tests (5) and `vite build` all pass.
-- Server logic simulated over 4 days against an in-memory Redis/Reddit fake: answering, duplicate and short-answer rejection, replay rejection, share comment, suggestions, rollover, scores (checked by hand), Top X%, streak growth and reset after a missed day, flair calls, idempotent start.
+- App registered as **`hivemind-buzz`** (`hivemind-daily`, `hivemind-daily-game` taken). CLI logged in as the app owner's account. Use Node 24 (`nvm use 24`).
+- Test/demo subreddit: **r/hivemind_buzz_dev** (`dev.subreddit` in devvit.json). The app owner's account is a full mod there.
+- Verified on real Reddit: mod menu "start or open today", answering and lock-in, `setUserFlair` (flair shows next to comments).
+- `submitComment` as USER needs `permissions.reddit.asUser: ["SUBMIT_COMMENT"]` (added). Until Reddit approves the app, USER actions post from the app account except for the app owner, so the share text names the player ("u/name's Hivemind #n: ...") and falls back to `runAs: 'APP'` if USER fails.
+- Fixed from the simulation: word filter blocked "grapes"; "cookie"/"cookies" didn't match; tie handling for the #1 bonus and Top X%; midnight cron closing a day a mod opened just before midnight (`scheduledRollover`).
+- Checks: `npm run test:types`, `lint`, `test:unit` (8), `test:sim` (17, three days end to end) all pass. `npm run preview` = local UI on :5199 with bots.
+- reddit.com is blocked in Claude's browsers: Reddit UI steps are the user's.
+- Submission kit (Devpost text, testing steps, video script): `docs/submission.md`. `devvit publish` is NOT required by the rules; the listing link exists after upload.
 
-**Not yet run on real Reddit.** Next steps, in order:
-
-1. `npm install && npm run login && npm run dev` in a private test subreddit. Run the mod menu "Hivemind: start or open today".
-2. Play from two accounts, run "close today and open the next day", check the reveal on the old post.
-3. Verify the two riskiest calls:
-   - `reddit.submitComment({ runAs: 'USER' })` in `shareAnswers` (store.ts). If it fails, switch to `runAs: 'APP'` and prefix the text with `u/{username}`.
-   - `reddit.setUserFlair` needs the app to have flair/mod permission in the subreddit.
-4. Polish pass on a real phone: splash in the feed (inline, tall), answer keyboard behavior, reveal bars, dark mode.
-5. Submission (Dec 8): app listing link `developers.reddit.com/apps/hivemind-buzz` (`hivemind-daily` and `hivemind-daily-game` were taken), public demo subreddit with today's and yesterday's posts pinned, `devvit-dev-bot` installed, video under 1 minute, public repo, Devpost form, developer feedback survey (separate $200 Feedback Award).
+Remaining for submission (user): make r/hivemind_buzz_dev public (or keep devvit-dev-bot installed), pin today's and yesterday's posts, record the video, push a public repo, Devpost form, feedback survey. Deadline Dec 8 6:00 pm PT.
 
 ## Ideas if time remains
 
