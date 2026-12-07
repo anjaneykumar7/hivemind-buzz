@@ -50,7 +50,9 @@ See `README.md` for file layout and the Redis key table. `AGENTS.md` is the temp
 - reddit.com is blocked in Claude's browsers: Reddit UI steps are the user's.
 - Submission kit (Devpost text, testing steps, video script): `docs/submission.md`. `devvit publish` is NOT required by the rules; the listing link exists after upload.
 
-Remaining for submission (user): make r/hivemind_buzz_dev public (or keep devvit-dev-bot installed), pin today's and yesterday's posts, record the video, push a public repo, Devpost form, feedback survey. Deadline Dec 8 6:00 pm PT.
+r/hivemind_buzz_dev stays private: going public needs an admin-reviewed request, so devvit-dev-bot (v0.0.6) is installed instead, as the rules allow. Hivemind v0.0.2 is installed (not a playtest).
+
+Remaining for submission (user): pin today's and yesterday's posts, record the video, push a public repo, Devpost form, feedback survey. Deadline Dec 8 6:00 pm PT.
 
 ## Ideas if time remains
 
