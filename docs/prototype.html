@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hivemind prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful daily game, confident and warm, shipped-product finish
+   IDEA: a honeycomb — every answer is a cell, the hive fills in as people play
+   PICTURE: the playable Reddit post itself, centred, with a hex-cell splash
+   COLOUR and TYPE: honey yellow fields, deep brown ink, Reddit orange accent; Fredoka + Nunito
+   LAYOUT: modest title, post card centre, demo controls in a side rail that stacks under 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6dc,#17120a);--card:light-dark(#ffffff,#221a0e);--ink:light-dark(#22180a,#fbeed0);
+--soft:light-dark(#6f5a37,#c9b48c);--line:light-dark(#ecdcb4,#3a2e1a);--honey:#ffc22e;--honey2:light-dark(#ffe28f,#5a4313);
+--deep:light-dark(#3b2a0c,#ffd36a);--orange:#ff4500;--ok:light-dark(#1f7a3a,#6ad48a);--field:light-dark(#fffaf0,#1b150b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.top{padding:28px max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(32px,4.4vw,46px)}
+.top p{margin:8px 0 0;color:var(--soft);max-width:62ch}
+.wrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,300px);gap:32px;justify-content:center;padding:20px max(5vw,16px) 48px;max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,480px)}}
+.post{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(60,40,0,.45)}
+.ph{display:flex;gap:10px;align-items:center;padding:14px 16px 6px;font-size:13px;color:var(--soft)}
+.ph .av{width:30px;height:30px;border-radius:50%;background:var(--honey);display:grid;place-items:center}
+.ph b{color:var(--ink)}
+.pt{padding:2px 16px 12px;font-size:18px;font-weight:800;line-height:1.3}
+.game{position:relative;background:var(--honey2);min-height:540px;display:flex;flex-direction:column;overflow:hidden}
+.screen{flex:1;display:flex;flex-direction:column;padding:22px 20px;gap:14px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.eyebrow{font-size:13px;font-weight:800;color:var(--deep)}
+.prompt{font-size:clamp(26px,6vw,32px);color:var(--ink)}
+.hive{display:block;width:100%;height:190px}
+.big{font-family:Fredoka,sans-serif;font-size:44px;font-weight:700;line-height:1}
+.btn{min-height:48px;border:0;border-radius:999px;padding:0 22px;font-weight:800;font-size:16px;background:var(--orange);color:#fff;box-shadow:0 4px 0 #b83200}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b83200}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ghost{min-height:44px;border:2px solid var(--deep);background:transparent;color:var(--deep);border-radius:999px;padding:0 18px;font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cells{display:grid;gap:10px}
+.cell{display:flex;align-items:center;gap:10px;background:var(--field);border:2px solid var(--line);border-radius:14px;padding:4px 6px 4px 12px}
+.cell .n{font-family:Fredoka;font-weight:700;color:var(--deep);width:20px}
+.cell input{flex:1;border:0;background:transparent;color:var(--ink);font:700 17px Nunito,sans-serif;min-height:44px;outline:none}
+.cell.bad{border-color:var(--orange)}
+.cell:focus-within{border-color:var(--deep)}
+.msg{font-size:14px;min-height:21px;color:var(--orange);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat div{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-family:Fredoka;font-size:clamp(19px,5.5vw,26px);line-height:1.1;white-space:nowrap}
+.stat span{font-size:13px;color:var(--soft);font-weight:700}
+.bars{display:grid;gap:6px}
+.bar{position:relative;background:var(--card);border-radius:10px;height:38px;overflow:hidden;display:flex;align-items:center}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--honey);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar.me{box-shadow:inset 0 0 0 2px var(--orange)}.bar.me i{background:color-mix(in srgb,var(--orange) 55%,transparent)}
+.bar span{position:relative;padding:0 12px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar em{position:relative;font-style:normal;font-weight:800;padding-right:12px;white-space:nowrap}
+
+.miss{font-size:14px;color:var(--soft)}
+.toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,20px);background:var(--deep);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;width:max-content;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.pf{display:flex;gap:18px;padding:12px 16px;font-size:14px;color:var(--soft);font-weight:700;border-top:1px solid var(--line)}
+.cm{padding:4px 16px 16px;display:grid;gap:12px}
+.c{font-size:14px}.c b{font-size:13px}.c .fl{display:inline-block;background:var(--honey);color:#22180a;border-radius:6px;padding:0 6px;font-size:12px;font-weight:800;margin-left:6px}
+.c p{margin:2px 0 0}
+.rail{display:grid;gap:16px;position:sticky;top:16px}
+@media(max-width:900px){.rail{position:static}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.box h3{font-size:20px;margin-bottom:8px}
+.box p{margin:0 0 10px;font-size:14px;color:var(--soft)}
+.jump{display:grid;gap:8px}
+.jump button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink);font-weight:800;text-align:left;padding:0 14px}
+.jump button[aria-current=true]{border-color:var(--orange)}
+.note{font-size:13px;color:var(--soft)}
+.sug{display:flex;gap:8px}
+.sug input{flex:1;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font:600 16px Nunito;padding:0 12px}
+@media(prefers-reduced-motion:reduce){.screen{animation:none}.bar i{transition:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Hivemind, playable prototype</h1>
+  <p>Answer today's prompt, lock in, then run the day rollover to see the reveal. Everything runs in this page; the other players' answers are simulated sample data.</p>
+</header>
+<main class="wrap">
+  <article class="post" aria-label="Reddit post">
+    <div class="ph"><div class="av" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M10 1l8 4.5v9L10 19l-8-4.5v-9z" fill="#22180a"/></svg></div>
+      <div><b>r/HivemindGame</b> · u/hivemind-bot · <span id="ago">3h</span></div></div>
+    <div class="pt" id="ptitle"></div>
+    <section class="game" id="game" aria-live="polite"></section>
+    <div class="pf"><span>▲ <span id="votes">1.2k</span> ▼</span><span id="ccount">3 comments</span><span>Share</span></div>
+    <div class="cm" id="comments"></div>
+  </article>
+  <aside class="rail">
+    <div class="box">
+      <h3>Demo controls</h3>
+      <p>Jump between screens, or run the midnight rollover that a scheduler task does in the real app.</p>
+      <div class="jump" id="jump"></div>
+    </div>
+    <div class="box">
+      <h3>Your hive card</h3>
+      <div class="stat" id="me"></div>
+      <p class="note" id="flairnote" style="margin-top:10px"></p>
+    </div>
+    <div class="box">
+      <h3>Suggest a prompt</h3>
+      <p>Approved prompts run on a future day with your name on them.</p>
+      <form class="sug" id="sugf"><input id="sugi" maxlength="80" placeholder="Name something…" aria-label="Your prompt idea"><button class="btn" style="padding:0 16px">Send</button></form>
+      <p class="note" id="sugm" style="margin:8px 0 0"></p>
+    </div>
+  </aside>
+</main>
+<script>
+{
+const DAYS=[
+ {n:41,prompt:"Name something you find in a fridge",alias:{catsup:"ketchup",egg:"eggs"},
+  counts:{milk:612,eggs:488,butter:301,cheese:276,leftovers:190,ketchup:150,water:122,juice:98,pickles:61,beer:57,yogurt:52,mustard:40}},
+ {n:42,prompt:"Name something people lose all the time",alias:{"car keys":"keys",key:"keys",cellphone:"phone",mobile:"phone",tv_remote:"remote","tv remote":"remote",sock:"socks",spectacles:"glasses"},
+  counts:{keys:702,phone:455,remote:318,socks:240,wallet:221,glasses:160,charger:133,patience:96,pens:72,earbuds:69,"hair ties":58,umbrella:41}},
+ {n:43,prompt:"Name a reason you'd be late to work",alias:{overslept:"oversleeping",alarm:"alarm didn't go off",bus:"missed the bus"},
+  counts:{traffic:690,oversleeping:540,"alarm didn't go off":260,"missed the bus":190,weather:150,kids:132,"car trouble":118,coffee:90,rain:84,"lost keys":61}}
+];
+const S={today:1,screen:"splash",view:1,streak:6,best:9,total:1840,
+ plays:{0:{raw:["Milk","cheese","Pickles"]}},comments:[
+  {u:"u/fridge_raider",fl:"Forager",t:"My Hivemind #41: milk, eggs, butter 🧠 3 for 3, the hive is me"},
+  {u:"u/chai_and_code",fl:"Worker",t:"how is pickles not top 5. I demand a recount"},
+  {u:"u/lurker_9000",fl:"",t:"leftovers at #5 feels personal"}],suggested:[]};
+S.plays[0].keys=S.plays[0].raw.map(x=>norm(x,0));
+const FLAIR=[[30,"Queen"],[14,"Forager"],[7,"Worker"],[3,"Drone"]];
+const flair=s=>(FLAIR.find(f=>s>=f[0])||[0,"Larva"])[1];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BLOCK=["damn","hell","stupid"];
+function norm(s,day){
+  let k=s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}\s']/gu," ").replace(/\s+/g," ").trim();
+  k=k.replace(/^(a|an|the|my|your) /,"");
+  if(DAYS[day].alias[k])return DAYS[day].alias[k];
+  if(DAYS[day].counts[k]!==undefined)return k;
+  let sg=k.replace(/ies$/,"y").replace(/(ch|sh|x|s)es$/,"$1").replace(/([^s])s$/,"$1");
+  for(const c of Object.keys(DAYS[day].counts)){if(c===sg||c.replace(/s$/,"")===sg)return c}
+  return DAYS[day].alias[sg]||k;
+}
+function players(d){return Object.values(DAYS[d].counts).reduce((a,b)=>a+b,0)/3|0}
+function ranked(d){const c={...DAYS[d].counts};const p=S.plays[d];if(p&&p.keys)p.keys.forEach(k=>c[k]=(c[k]||0)+1);
+  const n=players(d)+(p?1:0);return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({k,v,pct:Math.round(v/n*100)}))}
+function scoreOf(d,keys){const r=ranked(d);let pts=0;const per=keys.map(k=>{const f=r.find(x=>x.k===k);const p=f&&f.v>=3?f.pct+(r[0].k===k?10:0):0;pts+=p;return p});return{pts,per}}
+function rng(seed){return()=>(seed=(seed*16807)%2147483647)/2147483647}
+function percentile(d,pts){const r=ranked(d),tot=r.reduce((a,x)=>a+x.v,0),rand=rng(97+d);let below=0;const N=400;
+  for(let i=0;i<N;i++){const pick=new Set();let g=0;while(pick.size<3&&g++<50){let t=rand()*tot;for(const x of r){t-=x.v;if(t<=0){pick.add(x.k);break}}}
+    if(scoreOf(d,[...pick]).pts<pts)below++}
+  return Math.max(1,Math.round(100-below/N*100))}
+function countdown(){const n=new Date(),m=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1));let s=(m-n)/1000|0;
+  return `${String(s/3600|0).padStart(2,"0")}:${String(s%3600/60|0).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
+function hiveSVG(count){const cells=[];const r=26,w=r*Math.sqrt(3);let i=0;
+  for(let row=0;row<4;row++)for(let col=0;col<8;col++){const x=24+col*w+(row%2?w/2:0),y=30+row*r*1.5;
+    const lit=((col*7+row*3)%5)<3;const pts=[0,1,2,3,4,5].map(a=>{const t=Math.PI/180*(60*a-30);return `${(x+r*.92*Math.cos(t)).toFixed(1)},${(y+r*.92*Math.sin(t)).toFixed(1)}`}).join(" ");
+    cells.push(`<polygon points="${pts}" fill="${lit?"var(--honey)":"var(--card)"}" stroke="var(--deep)" stroke-opacity=".18" stroke-width="2"><animate attributeName="fill-opacity" values="1;.55;1" dur="${3+(i++%4)}s" begin="${(i%7)*.4}s" repeatCount="indefinite"/></polygon>`)}
+  return `<svg class="hive" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cells.join("")}
+   <rect x="96" y="62" width="208" height="66" rx="16" fill="var(--card)" stroke="var(--deep)" stroke-opacity=".2"/>
+   <text x="200" y="98" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="30" fill="var(--ink)" id="pc">${count.toLocaleString()}</text>
+   <text x="200" y="118" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="var(--soft)">minds so far</text></svg>`}
+let live=0,timer;
+function render(){
+  clearInterval(timer);const d=S.view,day=DAYS[d],g=$("game"),p=S.plays[d],closed=d<S.today;
+  $("ptitle").textContent=`Daily Hivemind #${day.n}: ${day.prompt}`;
+  $("ago").textContent=closed?"1d":"3h";
+  let h="";
+  if(S.screen==="splash"){live=players(d)+(p?1:0);
+    h=`<div class="screen"><div class="eyebrow">${closed?"Yesterday's hive":"Today's prompt"} · #${day.n}</div><h2 class="prompt">${esc(day.prompt)}</h2>${hiveSVG(live)}
+    <div class="row">${closed?`<button class="btn" data-go="reveal">See the reveal</button><button class="ghost" data-go="today">Today's prompt</button>`
+      :p?`<button class="btn" data-go="locked">You're locked in, view</button>`:`<button class="btn" data-go="answer">Play: give 3 answers</button>`}
+    ${!closed?`<button class="ghost" data-go="yday">Yesterday's results</button>`:""}</div>
+    <div class="note">Match the most popular answers. Results reveal at 00:00 UTC.</div></div>`;
+    if(!closed)timer=setInterval(()=>{live+=1+(Math.random()*3|0);const e=$("pc");if(e)e.textContent=live.toLocaleString()},1600)}
+  else if(S.screen==="answer"){
+    h=`<form class="screen" id="af"><div class="eyebrow">#${day.n} · think like the hive</div><h2 class="prompt">${esc(day.prompt)}</h2>
+    <div class="cells">${[1,2,3].map(i=>`<label class="cell" id="c${i}"><span class="n">${i}</span><input id="a${i}" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer ${i}"></label>`).join("")}</div>
+    <div class="msg" id="am"></div><button class="btn" id="lock" disabled>Lock in my answers</button>
+    <div class="note">One play per day. Short answers work best: one or two words.</div></form>`}
+  else if(S.screen==="locked"){
+    h=`<div class="screen"><div class="eyebrow">Locked in · #${day.n}</div><h2 class="prompt">${esc(day.prompt)}</h2>
+    <div class="chips">${p.raw.map(a=>`<span class="chip">${esc(a)}</span>`).join("")}</div>
+    <div class="stat"><div><b>${S.streak}</b><span>day streak</span></div><div><b id="cd">${countdown()}</b><span>until reveal</span></div><div><b>${live.toLocaleString()}</b><span>players</span></div></div>
+    <div class="row"><button class="btn" id="share"${p.shared?" disabled":""}>${p.shared?"Shared to comments":"Share to comments"}</button><button class="ghost" data-go="roll">Run rollover now</button></div>
+    <div class="note">In the real app the scheduler closes the day at midnight UTC. Use the button to skip ahead.</div></div>`;
+    timer=setInterval(()=>{const e=$("cd");if(e)e.textContent=countdown()},1000)}
+  else if(S.screen==="reveal"){const r=ranked(d).slice(0,8),mine=p&&p.keys||[],sc=p?scoreOf(d,mine):null,pc=p?percentile(d,sc.pts):null;
+    h=`<div class="screen"><div class="eyebrow">The hive has spoken · #${day.n}</div><h2 class="prompt" style="font-size:24px">${esc(day.prompt)}</h2>
+    ${p?`<div class="stat"><div><b>${sc.pts}</b><span>points</span></div><div><b>Top ${pc}%</b><span>of the hive</span></div><div><b>${S.streak}</b><span>day streak</span></div></div>`:`<div class="note">You didn't play this one. Today's prompt is open.</div>`}
+    <div class="bars">${r.map((x,i)=>`<div class="bar${mine.includes(x.k)?" me":""}"><i data-w="${Math.max(6,x.pct/r[0].pct*100)}"></i><span>${i+1}. ${esc(x.k)}</span><em>${x.pct}%${mine.includes(x.k)?` · +${sc.per[mine.indexOf(x.k)]}`:""}</em></div>`).join("")}</div>
+    ${p?`<div class="miss">${mine.filter(k=>!r.some(x=>x.k===k)).map(k=>`“${esc(k)}” wasn't in the top 8 (+${sc.per[mine.indexOf(k)]})`).join(" · ")}</div>`:""}
+    <button class="btn" data-go="today">Play today's prompt</button></div>`}
+  g.innerHTML=h;
+  if(S.screen==="reveal")requestAnimationFrame(()=>requestAnimationFrame(()=>g.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%")));
+  if(S.screen==="answer")bindAnswer();
+  const sh=$("share");if(sh)sh.onclick=()=>{p.shared=true;S.comments.unshift({u:"u/you",fl:flair(S.streak),t:`My Hivemind #${day.n}: ${p.raw.join(", ")} 🧠 ${S.streak}-day streak`});toast("Posted to comments");render()};
+  renderSide();
+}
+function bindAnswer(){const ins=[1,2,3].map(i=>$("a"+i)),btn=$("lock"),m=$("am");
+  const check=()=>{const v=ins.map(i=>i.value.trim());let err="";const keys=v.map(x=>x?norm(x,S.view):"");
+    ins.forEach((i,j)=>i.parentElement.classList.remove("bad"));
+    v.forEach((x,j)=>{if(x&&x.length<2){err="Answers need at least 2 letters.";ins[j].parentElement.classList.add("bad")}
+      if(x&&BLOCK.some(b=>keys[j].includes(b))){err="Let's keep the hive friendly. Try another answer.";ins[j].parentElement.classList.add("bad")}});
+    keys.forEach((k,j)=>{if(k&&keys.indexOf(k)!==j){err=`“${v[j]}” counts the same as “${v[keys.indexOf(k)]}”. Pick 3 different answers.`;ins[j].parentElement.classList.add("bad")}});
+    m.textContent=err;btn.disabled=!!err||v.some(x=>!x);return{v,keys}};
+  ins.forEach((i,j)=>{i.oninput=check;i.onkeydown=e=>{if(e.key==="Enter"&&j<2){e.preventDefault();ins[j+1].focus()}}});
+  ins[0].focus();
+  $("af").onsubmit=e=>{e.preventDefault();const{v,keys}=check();if(btn.disabled)return;
+    S.plays[S.view]={raw:v,keys};S.streak++;S.best=Math.max(S.best,S.streak);S.screen="locked";
+    const f=flair(S.streak);toast(f!==flair(S.streak-1)?`New flair unlocked: ${f}`:"Locked in. See you at the reveal");render()}}
+function rollover(){if(S.today>=DAYS.length-1){toast("That's the last sample day in this prototype");return}
+  const d=S.today,p=S.plays[d];if(p){const sc=scoreOf(d,p.keys);S.total+=sc.pts}
+  S.today++;S.view=d;S.screen="reveal";S.comments.unshift({u:"u/hivemind-bot",fl:"",t:`Results are in for #${DAYS[d].n}. Top answer: ${ranked(d)[0].k}. Today's prompt is live.`});render()}
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;$("game").appendChild(e);requestAnimationFrame(()=>e.classList.add("on"));setTimeout(()=>{e.classList.remove("on");setTimeout(()=>e.remove(),400)},2200)}
+function renderSide(){
+  const J=[["Splash (today)","today"],["Answer screen","answer"],["Locked in","locked"],["Yesterday's reveal","yday"],["Run day rollover","roll"]];
+  $("jump").innerHTML=J.map(([l,k])=>`<button data-go="${k}" aria-current="${(k==="today"&&S.screen==="splash"&&S.view===S.today)||(k==="answer"&&S.screen==="answer")||(k==="locked"&&S.screen==="locked")||(k==="yday"&&S.view<S.today)}">${l}</button>`).join("");
+  $("me").innerHTML=`<div><b>${S.streak}</b><span>streak</span></div><div><b>${S.best}</b><span>best</span></div><div><b>${S.total.toLocaleString()}</b><span>points</span></div>`;
+  const nx=FLAIR.slice().reverse().find(f=>f[0]>S.streak);
+  $("flairnote").textContent=`Flair: ${flair(S.streak)}.`+(nx?` ${nx[0]-S.streak} more days to ${nx[1]}.`:"");
+  $("comments").innerHTML=S.comments.map(c=>`<div class="c"><b>${esc(c.u)}</b>${c.fl?`<span class="fl">${esc(c.fl)}</span>`:""}<p>${esc(c.t)}</p></div>`).join("");
+  $("ccount").textContent=`${S.comments.length} comment${S.comments.length===1?"":"s"}`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const k=b.dataset.go;
+  if(k==="today"){S.view=S.today;S.screen="splash"}
+  else if(k==="yday"){S.view=S.today-1;S.screen="splash"}
+  else if(k==="reveal"){S.screen="reveal"}
+  else if(k==="answer"){S.view=S.today;S.screen=S.plays[S.today]?"locked":"answer";if(S.plays[S.today])toast("You've already played today")}
+  else if(k==="locked"){S.view=S.today;if(!S.plays[S.today]){S.screen="answer";toast("Play first to lock in")}else S.screen="locked"}
+  else if(k==="roll"){rollover();return}
+  render()});
+$("sugf").onsubmit=e=>{e.preventDefault();const v=$("sugi").value.trim();
+  if(v.length<8){$("sugm").textContent="A bit longer, please: try “Name something…”";return}
+  S.suggested.push(v);$("sugi").value="";$("sugm").textContent=`Sent to the mods (${S.suggested.length} pending): “${v}”`};
+render();
+}
+</script>
+</body>
