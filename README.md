@@ -4,6 +4,8 @@
 
 Built on Reddit's Developer Platform with Devvit Web (React client, Hono server, Redis) for Reddit's Game of the Day Hackathon.
 
+![Hivemind: one prompt a day, three answers, score by matching the hive](docs/gallery/gallery-1-hivemind.png)
+
 ## How to play
 
 1. Open today's Hivemind post and tap **Play**.
@@ -16,6 +18,14 @@ Built on Reddit's Developer Platform with Devvit Web (React client, Hono server,
 **Streaks and flair:** play on consecutive days to build a streak. Your user flair in the subreddit shows your rank: Larva, Drone (3 days), Worker (7), Forager (14), Queen (30).
 
 **Prompts from the community:** anyone can suggest a prompt from the locked-in screen. Mods approve them, and approved prompts run with credit to the author.
+
+## Screenshots
+
+![Answer three, get warned about duplicates, lock in](docs/gallery/gallery-2-answer-and-lock-in.png)
+
+![The reveal at 00:00 UTC, in light and dark mode](docs/gallery/gallery-3-the-reveal.png)
+
+![The in-feed post while the day is open and after it closes](docs/gallery/gallery-4-daily-posts.png)
 
 ## For moderators
 
